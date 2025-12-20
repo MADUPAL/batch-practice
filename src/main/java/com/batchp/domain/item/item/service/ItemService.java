@@ -21,13 +21,16 @@ public class ItemService {
     private final ItemRepository itemRepository;
 
     public List<ItemDto> findAll() {
-        return itemRepository.findAll().stream().map(ItemDto::new).toList();
+        return itemRepository.findAll()
+                .stream()
+                .map(ItemDto::from)
+                .toList();
     }
 
     public ItemDto findById(long id) {
         Item item = itemRepository.findById(id)
                 .orElseThrow(()-> new ResourceNotFoundException("%d번 상품이 없습니다.".formatted(id)));
-        return new ItemDto(item);
+        return ItemDto.from(item);
     }
 
     @Transactional
@@ -38,7 +41,7 @@ public class ItemService {
         Item item = new Item(itemName, price);
         Item saved = itemRepository.save(item);
 
-        return new ItemDto(saved);
+        return ItemDto.from(saved);
     }
 
     @Transactional
@@ -47,7 +50,7 @@ public class ItemService {
                 .orElseThrow(() -> new ResourceNotFoundException("%d번 상품이 없습니다.".formatted(id)));
         item.modify(itemName, price);
 
-        return new ItemDto(item);
+        return ItemDto.from(item);
     }
 
     @Transactional
@@ -56,6 +59,6 @@ public class ItemService {
                 .orElseThrow(() -> new ResourceNotFoundException("%d번 상품이 없습니다.".formatted(id)));
         itemRepository.delete(item);
 
-        return new ItemDto(item);
+        return ItemDto.from(item);
     }
 }

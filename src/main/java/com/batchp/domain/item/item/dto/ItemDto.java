@@ -13,14 +13,14 @@ public record ItemDto(
         int price,
         int stockQuantity
 ) {
-    public ItemDto(Item item) {
-        this(
-                item.getId(),
-                item.getCreateDate(),
-                item.getModifyDate(),
-                item.getItemName(),
-                item.getPrice(),
-                item.getStockQuantity()
+    public static ItemDto from(Item i) {
+        return new ItemDto(
+                i.getId(),
+                i.getCreateDate(),
+                i.getModifyDate(),
+                i.getItemName(),
+                i.getPrice(),
+                i.getStockQuantity()
         );
     }
 }
