@@ -34,21 +34,21 @@ public class ItemService {
     }
 
     @Transactional
-    public ItemDto create(String itemName, int price) {
+    public ItemDto create(String itemName, int price, int quantity) {
         if (itemRepository.existsByItemNameIgnoreCaseAndDeletedFalse(itemName)) {
             throw new DuplicateResourceException("이미 존재하는 상품명입니다.");
         }
-        Item item = new Item(itemName, price);
+        Item item = Item.createItem(itemName, price, quantity);
         Item saved = itemRepository.save(item);
 
         return ItemDto.from(saved);
     }
 
     @Transactional
-    public ItemDto modify(long id, String itemName, int price) {
+    public ItemDto modify(long id, String itemName, int price, int quantity) {
         Item item = itemRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("%d번 상품이 없습니다.".formatted(id)));
-        item.modify(itemName, price);
+        item.modify(itemName, price, quantity);
 
         return ItemDto.from(item);
     }

@@ -35,13 +35,15 @@ public class ApiV1ItemController {
             @Size(min = 2, max = 100)
             String itemName,
             @Positive
-            int price
+            int price,
+            @Positive
+            int quantity
     ) {}
     @PostMapping
     public ResultData<ItemDto> create(
             @Valid @RequestBody ItemCreateReqBody reqBody
     ) {
-        ItemDto itemDto = itemService.create(reqBody.itemName(), reqBody.price());
+        ItemDto itemDto = itemService.create(reqBody.itemName(), reqBody.price(), reqBody.quantity);
 
         return new ResultData<>(
                 "201-1",
@@ -55,14 +57,16 @@ public class ApiV1ItemController {
             @Size(min = 2, max = 100)
             String itemName,
             @Positive
-            int price
+            int price,
+            @Positive
+            int quantity
     ) {}
     @PutMapping("/{id}")
     public ResultData<ItemDto> modify(
             @PathVariable @Positive long id,
             @Valid @RequestBody ItemModifyReqBody reqBody
     ) {
-        ItemDto modified = itemService.modify(id, reqBody.itemName(), reqBody.price());
+        ItemDto modified = itemService.modify(id, reqBody.itemName(), reqBody.price(),reqBody.quantity());
 
         return new ResultData<>(
                 "200-1",

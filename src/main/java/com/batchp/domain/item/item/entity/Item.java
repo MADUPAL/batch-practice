@@ -6,6 +6,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -23,9 +24,10 @@ import java.time.LocalDateTime;
 )
 @Entity
 @Getter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Item extends BaseEntity {
 
+    @Column(unique = true)
     private String itemName;
     private int price;
     private int stockQuantity;
@@ -33,14 +35,21 @@ public class Item extends BaseEntity {
     private boolean deleted;
     private LocalDateTime deleteDate;
 
-    public Item(String itemName, int price) {
-        this.itemName = itemName;
-        this.price = price;
+    public static Item createItem(String itemName, int price, int stockQuantity) {
+        Item item = new Item();
+        item.itemName = itemName;
+        item.price = price;
+        item.stockQuantity = stockQuantity;
+        item.deleted = false;
+        item.deleteDate = null;
+
+        return item;
     }
 
-    public void modify(String itemName, int price) {
+    public void modify(String itemName, int price, int stockQuantity) {
         this.itemName = itemName;
         this.price = price;
+        this.stockQuantity = stockQuantity;
     }
 
     public void addStock(int quantity) {
