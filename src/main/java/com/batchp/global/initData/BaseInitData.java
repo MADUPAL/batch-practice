@@ -1,5 +1,9 @@
 package com.batchp.global.initData;
 
+import com.batchp.domain.item.item.service.ItemService;
+import com.batchp.domain.member.member.entity.Member;
+import com.batchp.domain.member.member.repository.MemberRepository;
+import com.batchp.domain.member.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationRunner;
@@ -14,15 +18,33 @@ public class BaseInitData {
     @Autowired
     @Lazy
     private BaseInitData self;
-
+    private final MemberService memberService;
+    private final ItemService itemService;
     @Bean
     ApplicationRunner baseInitDataApplicationRunner() {
         return args -> {
-            self.work1();
+            self.makeAdmin();
+            self.makeItems();
         };
     }
 
     @Transactional
-    public void work1() {
+    public void makeAdmin() {
+        if (memberService.countAdmin() == 0) {
+            memberService.joinAdmin(
+                    "admin@site.com",
+                    "HQ",
+                    "00000"
+            );
+        }
+    }
+
+    @Transactional
+    public void makeItems() {
+        if (itemService.count() == 0) {
+            itemService.create("커피콩1", 10000, 100);
+            itemService.create("커피콩2", 15000, 100);
+            itemService.create("커피콩3", 15000, 100);
+        }
     }
 }

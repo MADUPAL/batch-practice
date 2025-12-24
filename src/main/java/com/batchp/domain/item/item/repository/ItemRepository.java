@@ -18,4 +18,5 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
      */
     boolean existsByItemNameIgnoreCaseAndDeletedFalse(String itemName);
 
+    Optional<Item> findFirstByOrderByIdDesc();
 }

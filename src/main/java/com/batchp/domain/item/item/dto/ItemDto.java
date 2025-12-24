@@ -11,7 +11,7 @@ public record ItemDto(
         LocalDateTime modifyDate,
         String itemName,
         int price,
-        int stockQuantity
+        int quantity
 ) {
     public static ItemDto from(Item i) {
         return new ItemDto(

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * dto로 모두 감싸서 반환
@@ -60,5 +61,13 @@ public class ItemService {
         item.delete();
 
         return ItemDto.from(item);
+    }
+
+    public Optional<Item> findLatest() {
+        return itemRepository.findFirstByOrderByIdDesc();
+    }
+
+    public long count() {
+        return itemRepository.count();
     }
 }
