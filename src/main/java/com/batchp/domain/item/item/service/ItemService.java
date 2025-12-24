@@ -21,21 +21,21 @@ public class ItemService {
     private final ItemRepository itemRepository;
 
     public List<ItemDto> findAll() {
-        return itemRepository.findAll()
+        return itemRepository.findByDeletedFalse()
                 .stream()
                 .map(ItemDto::from)
                 .toList();
     }
 
     public ItemDto findById(long id) {
-        Item item = itemRepository.findById(id)
+        Item item = itemRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(()-> new ResourceNotFoundException("%d번 상품이 없습니다.".formatted(id)));
         return ItemDto.from(item);
     }
 
     @Transactional
     public ItemDto create(String itemName, int price) {
-        if (itemRepository.existsByItemNameIgnoreCase(itemName)) {
+        if (itemRepository.existsByItemNameIgnoreCaseAndDeletedFalse(itemName)) {
             throw new DuplicateResourceException("이미 존재하는 상품명입니다.");
         }
         Item item = new Item(itemName, price);
@@ -46,7 +46,7 @@ public class ItemService {
 
     @Transactional
     public ItemDto modify(long id, String itemName, int price) {
-        Item item = itemRepository.findById(id)
+        Item item = itemRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("%d번 상품이 없습니다.".formatted(id)));
         item.modify(itemName, price);
 
@@ -55,9 +55,9 @@ public class ItemService {
 
     @Transactional
     public ItemDto delete(long id) {
-        Item item = itemRepository.findById(id)
+        Item item = itemRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("%d번 상품이 없습니다.".formatted(id)));
-        itemRepository.delete(item);
+        item.delete();
 
         return ItemDto.from(item);
     }
