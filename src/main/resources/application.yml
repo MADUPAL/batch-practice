@@ -22,6 +22,11 @@ spring:
         format_sql: true
         highlight_sql: true
         use_sql_comments: true
+jwt:
+  secret: ${JWT_SECRET}
+  access-minutes: ${JWT_ACCESS_MINUTES:10}
+  refresh-days: ${JWT_REFRESH_DAYS:14}
+
 #springdoc:
 #  default-produces-media-type: application/json;charset=UTF-8
 logging:
