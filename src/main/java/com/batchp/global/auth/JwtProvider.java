@@ -1,6 +1,7 @@
 package com.batchp.global.auth;
 
 import com.batchp.domain.member.member.entity.Member;
+import com.batchp.domain.member.member.entity.Role;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
@@ -75,5 +76,9 @@ public class JwtProvider {
 
     public Long getMemberId(String token) {
         return Long.parseLong(parse(token).getPayload().getSubject());
+    }
+
+    public String getRole(String token) {
+        return parse(token).getPayload().get("role", String.class);
     }
 }

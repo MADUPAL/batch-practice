@@ -29,24 +29,53 @@ public class JwtAuthFilter extends OncePerRequestFilter {
      * (Authorization bearer를 분석해서 access토큰이맞는 경우에 request에 userid를 설정해주는 코드)
      */
     @Override
-    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
-            throws ServletException, IOException {
+    protected void doFilterInternal(
+            HttpServletRequest req,
+            HttpServletResponse res,
+            FilterChain chain
+    ) throws ServletException, IOException {
 
+        String path = req.getRequestURI();
+
+        // 1. Authorization header읽기
         String auth = req.getHeader("Authorization");
 
         if (auth != null && auth.startsWith("Bearer ")) {
             String token = auth.substring(7);
 
             try {
+                // 2. access token인지 확인
                 if (!jwtProvider.isType(token, "access")) {
                     res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     return;
                 }
 
+                // 3. token parsing
                 Long userId = jwtProvider.getMemberId(token);
+                String role = jwtProvider.getRole(token);
+
+                // 4. request에 사용자정보 저장
                 req.setAttribute("userId", userId);
+                req.setAttribute("role", role);
             } catch (Exception e) {
                 res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+        }
+
+        // 5. 관리자 경로 권한 체크
+        if (path.startsWith("/api/admin")) {
+            String role = (String) req.getAttribute("role");
+
+            // 로그인 안 됨: 401
+            if (role == null) {
+                res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
+            // 로그인은 됐지만 관리자 아님: 403
+            if (!"ADMIN".equals(role)) {
+                res.setStatus(HttpServletResponse.SC_FORBIDDEN);
                 return;
             }
         }
