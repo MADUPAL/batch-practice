@@ -20,28 +20,33 @@ public class Member extends BaseEntity {
     private String address;
     private String zipcode;
 
+    private String passwordHash;
+
     @Enumerated(EnumType.STRING)
-    private Grade grade;
+    @Column(nullable = false)
+    private Role role;
 
     @OneToMany(mappedBy = "member")
     private List<Order> orders = new ArrayList<>();
 
-    public static Member createUser(String email, String address, String zipcode) {
+    public static Member createUser(String email, String passwordHash, String address, String zipcode) {
         Member member = new Member();
         member.email = email;
+        member.passwordHash = passwordHash;
         member.address = address;
         member.zipcode = zipcode;
-        member.grade = Grade.USER;
+        member.role = Role.USER;
 
         return member;
     }
 
-    public static Member createAdmin(String email, String address, String zipcode) {
+    public static Member createAdmin(String email, String passwordHash, String address, String zipcode) {
         Member member = new Member();
         member.email = email;
+        member.passwordHash = passwordHash;
         member.address = address;
         member.zipcode = zipcode;
-        member.grade = Grade.ADMIN;
+        member.role = Role.ADMIN;
 
         return member;
     }

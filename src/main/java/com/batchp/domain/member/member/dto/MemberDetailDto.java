@@ -1,6 +1,6 @@
 package com.batchp.domain.member.member.dto;
 
-import com.batchp.domain.member.member.entity.Grade;
+import com.batchp.domain.member.member.entity.Role;
 import com.batchp.domain.member.member.entity.Member;
 
 import java.time.LocalDateTime;
@@ -10,7 +10,7 @@ public record MemberDetailDto(
         String email,
         String address,
         String zipcode,
-        Grade grade,
+        Role role,
         LocalDateTime createDate,
         LocalDateTime modifyDate
 ) {
@@ -20,7 +20,7 @@ public record MemberDetailDto(
                 m.getEmail(),
                 m.getAddress(),
                 m.getZipcode(),
-                m.getGrade(),
+                m.getRole(),
                 m.getCreateDate(),
                 m.getModifyDate()
         );

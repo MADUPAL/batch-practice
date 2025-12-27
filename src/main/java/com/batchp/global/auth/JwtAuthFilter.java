@@ -5,7 +5,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.apache.tomcat.util.http.parser.Authorization;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -64,7 +63,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         // 5. 관리자 경로 권한 체크
-        if (path.startsWith("/api/admin")) {
+        if (path.startsWith("/api/v1/admin")) {
             String role = (String) req.getAttribute("role");
 
             // 로그인 안 됨: 401
