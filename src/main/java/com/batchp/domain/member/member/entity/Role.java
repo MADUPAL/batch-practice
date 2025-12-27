@@ -1,6 +1,6 @@
 package com.batchp.domain.member.member.entity;
 
-public enum Grade {
+public enum Role {
     ADMIN,
     USER
 }
