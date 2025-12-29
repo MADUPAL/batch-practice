@@ -18,7 +18,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return path.startsWith("/api/auth"); // auth는 패스
+        return path.startsWith("/api/v1/auth"); // auth는 패스
     }
 
     /**
@@ -35,6 +35,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
 
         String path = req.getRequestURI();
+
+        if ("OPTIONS".equalsIgnoreCase(req.getMethod())) {
+            chain.doFilter(req, res);
+            return;
+        }
 
         // 1. Authorization header읽기
         String auth = req.getHeader("Authorization");
