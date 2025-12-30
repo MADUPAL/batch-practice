@@ -35,4 +35,8 @@ public class MemberService {
     public long countAdmin() {
         return memberRepository.countByRole(Role.ADMIN);
     }
+
+    public long countUser() {
+        return memberRepository.countByRole(Role.USER);
+    }
 }
