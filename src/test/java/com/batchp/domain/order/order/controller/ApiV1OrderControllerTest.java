@@ -226,4 +226,59 @@ public class ApiV1OrderControllerTest {
                 .andExpect(jsonPath("$.resultCode").value("401-1"))
                 .andExpect(jsonPath("$.msg").value("로그인이 필요합니다."));
     }
+
+    @Test
+    @DisplayName("success [GET] /api/v1/orders/{orderId}/payInfo -- [주문결제용 정보] response: OrderPaymentResponse")
+    public void getMyPayInfo() throws Exception {
+        //given
+        mvc.perform(
+                post("/api/v1/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "orderItems": [ { "itemId": %d, "count": 2 } ] }
+                                """.formatted(itemAId))
+                        .requestAttr("userId", actorId)
+        ).andExpect(status().isCreated());
+
+        Order latestOrder = orderRepository.findTopByMemberIdOrderByIdDesc(actorId).get();
+        //when
+        ResultActions resultActions = mvc.perform(
+                get("/api/v1/orders/{orderId}/payInfo", latestOrder.getId())
+                        .requestAttr("userId", actorId)
+        ).andDo(print());
+        //then
+        resultActions
+                .andExpect(handler().handlerType(ApiV1OrderController.class))
+                .andExpect(handler().methodName("getPaymentInfo"))
+                .andExpect(jsonPath("$.resultCode").value("200-1"))
+                .andExpect(jsonPath("$.msg").value("%d번 회원의 결제 정보".formatted(actorId)))
+                .andExpect(jsonPath("$.data.tossOrderId").value(latestOrder.getTossOrderId()))
+                .andExpect(jsonPath("$.data.amount").value(latestOrder.getTotalAmount()))
+                .andExpect(jsonPath("$.data.status").value(latestOrder.getStatus().name()));
+
+    }
+    @Test
+    @DisplayName("fail [POST] /api/v1/orders -- [주문결제용 정보] response: NotEnoughStockException")
+    public void order_create_out_of_stock_fail() throws Exception {
+        //given
+        String body = """
+                {
+                    "orderItems": [
+                        { "itemId": %d, "count": 2 },
+                        { "itemId": %d, "count": 100 }
+                    ]
+                }
+                """.formatted(itemAId, itemBId);
+        //when
+        ResultActions resultActions = mvc.perform(
+                post("/api/v1/orders")
+                        .contentType(APPLICATION_JSON)
+                        .content(body)
+                        .requestAttr("userId", actorId)
+        ).andDo(print());
+
+        //then
+        resultActions
+                .andExpect(status().isBadRequest());
+    }
 }

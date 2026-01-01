@@ -34,40 +34,12 @@ public class ItemService {
         return ItemDto.from(item);
     }
 
-    @Transactional
-    public ItemDto create(String itemName, int price, int quantity) {
-        if (itemRepository.existsByItemNameIgnoreCaseAndDeletedFalse(itemName)) {
-            throw new DuplicateResourceException("이미 존재하는 상품명입니다.");
-        }
-        Item item = Item.createItem(itemName, price, quantity);
-        Item saved = itemRepository.save(item);
-
-        return ItemDto.from(saved);
-    }
-
-    @Transactional
-    public ItemDto modify(long id, String itemName, int price, int quantity) {
-        Item item = itemRepository.findByIdAndDeletedFalse(id)
-                .orElseThrow(() -> new ResourceNotFoundException("%d번 상품이 없습니다.".formatted(id)));
-        item.modify(itemName, price, quantity);
-
-        return ItemDto.from(item);
-    }
-
-    @Transactional
-    public ItemDto delete(long id) {
-        Item item = itemRepository.findByIdAndDeletedFalse(id)
-                .orElseThrow(() -> new ResourceNotFoundException("%d번 상품이 없습니다.".formatted(id)));
-        item.delete();
-
-        return ItemDto.from(item);
+    public long count() {
+        return itemRepository.count();
     }
 
     public Optional<Item> findLatest() {
         return itemRepository.findFirstByOrderByIdDesc();
     }
 
-    public long count() {
-        return itemRepository.count();
-    }
 }

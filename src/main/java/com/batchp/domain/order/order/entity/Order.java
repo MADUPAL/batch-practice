@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Table(name = "orders")
 @Entity
@@ -26,6 +27,14 @@ public class Order extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
+    @Column(nullable = false, unique = true, length = 64)
+    private String tossOrderId; // 토스 orderId (문자열)
+
+    private int totalAmount; // 서버가 계산해서 저장(무결성 핵심)
+
+    public void markPaid() {
+        this.status = OrderStatus.PAID;
+    }
 
     private void addMember(Member member) {
         this.member = member;
@@ -44,10 +53,12 @@ public class Order extends BaseEntity {
         order.addMember(member);
 
         order.status = OrderStatus.PENDING;
+        order.tossOrderId = "ORD_" + UUID.randomUUID().toString().replace("-", "");
 
         for (OrderItem orderItem : orderItems) {
             order.addOrderItem(orderItem);
         }
+        order.totalAmount = order.getTotalPrice();
 
         return order;
     }
@@ -77,8 +88,8 @@ public class Order extends BaseEntity {
     }
 
     public void startProcessing() {
-        if(status != OrderStatus.PENDING)
-            throw new IllegalStateException("보류중(PENDING)인 주문만 처리할 수 있습니다.");
+        if(status != OrderStatus.PAID)
+            throw new IllegalStateException("지불 완료(PAID)인 주문만 처리할 수 있습니다.");
         status = OrderStatus.PROCESSING;
     }
     public void complete() {

@@ -8,13 +8,18 @@ import java.time.LocalDateTime;
 public record OrderSummaryDto(
         long orderId,
         OrderStatus status,
-        LocalDateTime orderDate
+        LocalDateTime orderDate,
+        String tossOrderId,
+        int totalPrice
+
 ) {
     public static OrderSummaryDto from(Order o) {
         return new OrderSummaryDto(
                 o.getId(),
                 o.getStatus(),
-                o.getCreateDate()
+                o.getCreateDate(),
+                o.getTossOrderId(),
+                o.getTotalPrice()
         );
     }
 }

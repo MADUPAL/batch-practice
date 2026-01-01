@@ -5,6 +5,7 @@ import com.batchp.domain.item.item.repository.ItemRepository;
 import com.batchp.domain.member.member.entity.Member;
 import com.batchp.domain.member.member.repository.MemberRepository;
 import com.batchp.domain.order.order.dto.OrderDetailDto;
+import com.batchp.domain.order.order.dto.OrderPaymentResponse;
 import com.batchp.domain.order.order.dto.OrderSummaryDto;
 import com.batchp.domain.order.order.entity.Order;
 import com.batchp.domain.order.order.exception.ForbiddenException;
@@ -46,6 +47,12 @@ public class OrderService {
         return OrderDetailDto.from(order);
     }
 
+    public OrderPaymentResponse getMyOrderPayInfo(long memberId, long orderId) {
+        Order order = orderRepository.findMyOrderDetail(memberId, orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("주문을 찾을 수 없습니다."));
+        return OrderPaymentResponse.from(order);
+    }
+
     @Transactional
     public OrderSummaryDto create(long memberId, List<OrderItemRequest> oi) {
         Member member = memberRepository.findById(memberId)
@@ -81,9 +88,9 @@ public class OrderService {
                 })
                 .toList();
         Order order = Order.createOrder(member, orderItems);
-        orderRepository.save(order);
+        Order saved = orderRepository.save(order);
 
-        return OrderSummaryDto.from(order);
+        return OrderSummaryDto.from(saved);
     }
 
     @Transactional

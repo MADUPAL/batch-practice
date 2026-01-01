@@ -3,6 +3,7 @@ package com.batchp.domain.member.member.controller;
 import com.batchp.domain.member.member.dto.TokenResponse;
 import com.batchp.domain.member.member.service.MemberAuthService;
 import com.batchp.global.resultData.ResultData;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,7 @@ public class ApiV1MemberAuthController {
         String zipcode
     ) {}
     @PostMapping("/signup")
-    public ResultData<Long> signup(@RequestBody MemberSignupRequest req) {
+    public ResultData<Long> signup(@Valid @RequestBody MemberSignupRequest req) {
         Long memberId = memberAuthService.signup(
                 req.email(),
                 req.password(),
@@ -38,7 +39,7 @@ public class ApiV1MemberAuthController {
                 req.zipcode()
         );
         return new ResultData<>(
-                "200-1",
+                "201-1",
                 "%d번 회원이 생성되었습니다.".formatted(memberId),
                 memberId
         );
@@ -51,7 +52,7 @@ public class ApiV1MemberAuthController {
             String password
     ) {}
     @PostMapping("/login")
-    public ResultData<TokenResponse> login(@RequestBody MemberLoginRequest req) {
+    public ResultData<TokenResponse> login(@Valid @RequestBody MemberLoginRequest req) {
         TokenResponse tokenResponse = memberAuthService.login(req.email(), req.password());
 
         return new ResultData<>(
@@ -66,7 +67,7 @@ public class ApiV1MemberAuthController {
             String refreshToken
     ) {}
     @PostMapping("/refresh")
-    public ResultData<TokenResponse> refresh(@RequestBody MemberRefreshRequest req) {
+    public ResultData<TokenResponse> refresh(@Valid @RequestBody MemberRefreshRequest req) {
         TokenResponse tokenResponse = memberAuthService.refresh(req.refreshToken());
 
         return new ResultData<>(
@@ -77,7 +78,7 @@ public class ApiV1MemberAuthController {
     }
 
     @PostMapping("/logout")
-    public ResultData<Void> logout(@RequestBody MemberRefreshRequest req) {
+    public ResultData<Void> logout(@Valid @RequestBody MemberRefreshRequest req) {
         memberAuthService.logout(req.refreshToken());
 
         return new ResultData<>(

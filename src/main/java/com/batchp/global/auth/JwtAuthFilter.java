@@ -1,5 +1,6 @@
 package com.batchp.global.auth;
 
+import com.batchp.domain.member.member.entity.Role;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -78,8 +79,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
 
             // 로그인은 됐지만 관리자 아님: 403
-            if (!"ADMIN".equals(role)) {
+            if (!Role.ADMIN.name().equals(role)) {
                 res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                res.setContentType("application/json");
+                res.getWriter().write("""
+                                        {
+                                          "resultCode": "403-1",
+                                          "msg": "관리자만 접근 가능합니다"
+                                        }
+                                        """);
                 return;
             }
         }

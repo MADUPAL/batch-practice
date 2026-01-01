@@ -4,3 +4,10 @@ spring:
     username: sa
     password:
     driver-class-name: org.h2.Driver
+jwt:
+  secret: ${JWT_SECRET}
+  access-minutes: 10
+  refresh-days: 14
+toss:
+  secret-key: ${TOSS_SECRET}
+#    ${TOSS_SECRET:TEST_TOSS_SECRET}

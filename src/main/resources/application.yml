@@ -26,7 +26,8 @@ jwt:
   secret: ${JWT_SECRET}
   access-minutes: ${JWT_ACCESS_MINUTES:10}
   refresh-days: ${JWT_REFRESH_DAYS:14}
-
+toss:
+  secret-key: ${TOSS_SECRET}
 #springdoc:
 #  default-produces-media-type: application/json;charset=UTF-8
 logging:

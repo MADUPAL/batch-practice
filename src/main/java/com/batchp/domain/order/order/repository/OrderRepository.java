@@ -44,11 +44,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("""
         update Order o
         set o.status = :processing
-        where o.status = :pending
+        where o.status = :paid
           and o.createDate >= :start
           and o.createDate < :end
     """)
-    int claimOrders(@Param("pending") OrderStatus pending,
+    int claimOrders(@Param("paid") OrderStatus paid,
                     @Param("processing") OrderStatus processing,
                     @Param("start") LocalDateTime start,
                     @Param("end") LocalDateTime end);
@@ -60,6 +60,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<Order> findByIdAndMemberId(long orderId, long memberId);
 
     List<Order> findAllByMemberId(long memberId);
+
+    //payment
+    Optional<Order> findByTossOrderId(String tossOrderId);
 
     //for test
     Optional<Order> findTopByMemberIdOrderByIdDesc(long memberId);

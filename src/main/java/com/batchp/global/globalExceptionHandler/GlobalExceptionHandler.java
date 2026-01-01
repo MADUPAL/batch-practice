@@ -1,7 +1,13 @@
 package com.batchp.global.globalExceptionHandler;
 
+import com.batchp.domain.item.item.exception.NotEnoughStockException;
+import com.batchp.global.globalException.DuplicateResourceException;
+import com.batchp.global.globalException.ResourceNotFoundException;
 import com.batchp.global.resultData.ResultData;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -13,8 +19,7 @@ import java.util.Comparator;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
-import static org.springframework.http.HttpStatus.BAD_REQUEST;
-import static org.springframework.http.HttpStatus.NOT_FOUND;
+import static org.springframework.http.HttpStatus.*;
 
 /*@RestControllerAdvice
 @RequiredArgsConstructor
@@ -76,6 +81,58 @@ public class GlobalExceptionHandler {
                 new ResultData<>(
                         "400-1",
                         "요청 본문이 올바르지 않습니다."
+                ),
+                BAD_REQUEST
+        );
+    }
+
+    // @PathVariable에서 @Positive 검증 실패 시
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ResultData<Void>> handleConstraint(ConstraintViolationException e) {
+        return ResponseEntity.status(BAD_REQUEST)
+                .body(new ResultData<>("400-1", e.getMessage()));
+    }
+
+    //findById처럼, 찾았는데 없을 때
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ResultData<Void>> handle(ResourceNotFoundException e) {
+        return new ResponseEntity<>(
+                new ResultData<>(
+                        "404-1",
+                        e.getMessage()
+                ),
+                NOT_FOUND
+        );
+    }
+
+    //column unique 제약 조건 위반했을 때
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ResultData<Void>> handle(DuplicateResourceException e) {
+        return new ResponseEntity<>(
+                new ResultData<>(
+                        "409-1",
+                        e.getMessage()
+                ),
+                CONFLICT
+        );
+    }
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ResultData<Void>> handle(IllegalStateException e) {
+        return new ResponseEntity<>(
+                new ResultData<>(
+                        "400-1",
+                        e.getMessage()
+                ),
+                BAD_REQUEST
+        );
+    }
+
+    @ExceptionHandler(NotEnoughStockException.class)
+    public ResponseEntity<ResultData<Void>> handle(NotEnoughStockException e) {
+        return new ResponseEntity<>(
+                new ResultData<>(
+                        "400-1",
+                        e.getMessage()
                 ),
                 BAD_REQUEST
         );
