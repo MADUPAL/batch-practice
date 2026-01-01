@@ -8,6 +8,7 @@ import com.batchp.domain.order.order.dto.OrderDetailDto;
 import com.batchp.domain.order.order.dto.OrderPaymentResponse;
 import com.batchp.domain.order.order.dto.OrderSummaryDto;
 import com.batchp.domain.order.order.entity.Order;
+import com.batchp.domain.order.order.entity.OrderStatus;
 import com.batchp.domain.order.order.exception.ForbiddenException;
 import com.batchp.domain.order.order.repository.OrderRepository;
 import com.batchp.domain.order.orderItem.dto.OrderItemRequest;
@@ -35,7 +36,11 @@ public class OrderService {
         if(!memberRepository.existsById(memberId))
             throw new ResourceNotFoundException("%d번 회원이 없습니다.".formatted(memberId));
 
-        return orderRepository.findAllByMemberIdOrderByIdDesc(memberId)
+        //PENDING은 제외함
+        return orderRepository.findAllByMemberIdAndStatusInOrderByIdDesc(
+                        memberId,
+                        List.of(OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.COMPLETED, OrderStatus.CANCEL)
+                )
                 .stream()
                 .map(OrderSummaryDto::from)
                 .toList();
@@ -48,8 +53,11 @@ public class OrderService {
     }
 
     public OrderPaymentResponse getMyOrderPayInfo(long memberId, long orderId) {
-        Order order = orderRepository.findMyOrderDetail(memberId, orderId)
+        Order order = orderRepository.findByIdAndMemberId(orderId, memberId)
                 .orElseThrow(() -> new ResourceNotFoundException("주문을 찾을 수 없습니다."));
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new IllegalStateException("결제 가능한 주문 상태가 아닙니다. 현재 상태: " + order.getStatus());
+        }
         return OrderPaymentResponse.from(order);
     }
 

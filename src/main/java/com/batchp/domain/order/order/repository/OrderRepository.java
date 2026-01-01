@@ -12,14 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
-    @Query("""
-        select distinct o
-        from Order o
-        join fetch o.orderItems oi
-        join fetch oi.item i
-        where o.id = :orderId
-    """)
-    Optional<Order> findDetailById(long orderId);
+    List<Order> findAllByMemberIdAndStatusInOrderByIdDesc(long memberId, List<OrderStatus> statuses);
 
     List<Order> findAllByMemberIdOrderByIdDesc(long memberId);
 
@@ -52,6 +45,20 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                     @Param("processing") OrderStatus processing,
                     @Param("start") LocalDateTime start,
                     @Param("end") LocalDateTime end);
+
+    //30분 지나도록 결제 안되면 자동으로 취소
+    @Modifying
+    @Query("""
+    update Order o
+    set o.status = :cancel
+    where o.status = :pending
+      and o.createDate < :expiredBefore
+""")
+    int expirePendingOrders(
+            @Param("pending") OrderStatus pending,
+            @Param("cancel") OrderStatus cancel,
+            @Param("expiredBefore") LocalDateTime expiredBefore
+    );
 
     List<Order> findByStatusAndCreateDateGreaterThanEqualAndCreateDateLessThan(
             OrderStatus status, LocalDateTime start, LocalDateTime end
