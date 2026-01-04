@@ -47,6 +47,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                     @Param("end") LocalDateTime end);
 
     //30분 지나도록 결제 안되면 자동으로 취소
+    //CREATE INDEX idx_orders_status_createdate ON orders(status, create_date);
     @Modifying
     @Query("""
     update Order o

@@ -14,4 +14,10 @@ public class OrderBatchScheduler {
     public void run() {
         orderBatchService.runDailyBatchAt14();
     }
+
+    // 5분마다 PENDING 만료 정리
+    @Scheduled(cron = "0 */5 * * * *", zone = "Asia/Seoul")
+    public void expirePendingOrders() {
+        orderBatchService.expirePendingOrders(30); // 30분 지난 PENDING을 CANCEL 처리
+    }
 }

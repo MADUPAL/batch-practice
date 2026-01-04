@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
         name = "payments",
         uniqueConstraints = {
                 @UniqueConstraint(name = "uk_payments_payment_key", columnNames = "paymentKey")
-        }
+        }//@Column(unique=true)는 jpa가 제약조건이름을 만들어줌, 위 코드는 개발자가 유니크 제약조건 이름을 정해줄 수 있음
 )
 @Entity
 @Getter

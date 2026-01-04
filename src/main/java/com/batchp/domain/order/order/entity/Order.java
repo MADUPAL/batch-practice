@@ -97,4 +97,9 @@ public class Order extends BaseEntity {
             throw new IllegalStateException("처리중(PROCESSING)인 주문만 완료할 수 있습니다.");
         status = OrderStatus.COMPLETED;
     }
+
+    public void expire() {
+        if (this.status != OrderStatus.PENDING) return;
+        this.status = OrderStatus.CANCEL;
+    }
 }
